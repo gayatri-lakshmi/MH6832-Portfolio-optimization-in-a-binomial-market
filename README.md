@@ -1,8 +1,104 @@
-# MH6832 Assignment 1 — Portfolio optimization in a binomial market
 
-## Environment
-Python 3.11 or 3.12. Install the pinned NumPy and Matplotlib dependencies.
-Commands to be run:
+# MH6832 Assignment 1 — Portfolio Optimization in a Binomial Market
+
+## Overview
+
+Portfolio optimization in a finite binomial market using three reinforcement learning methods: Value Iteration, Policy Iteration and First-Visit Monte Carlo Control. All tasks share the same market, wealth grid, portfolio menu and utility function.
+
+## Dependencies
+
+- Python 3.11 or 3.12
+- NumPy 2.3.5
+- Matplotlib 3.10.8
+
+CPU execution only. No external datasets are required.
+
+## Setup
+
+Download or clone this repository, open a terminal in the repository directory and install the dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+## Market Configuration
+
+- 10 independent binomial stocks and 1,024 possible weekly outcomes.
+- Four portfolios with 340 feasible state-action pairs.
+- Wealth grid: 50–149; initial wealth: 100.
+- Lower and upper exit boundaries: 50 and 150.
+- Risk aversion (alpha): 0.01.
+- Discount factor (gamma): 0.95.
+
+The common market, reward function, wealth projection, transition probabilities and simulation environment are implemented in `market.py`.
+
+Validate the market configuration:
+
+```bash
+python market.py
+```
+
+## Task 1 — Value Iteration
+
+Computes the optimal value function using synchronous Bellman optimality updates, initialized at zero, with a stopping tolerance of 1e-8.
+
+```bash
+python task1_value_iteration.py
+```
+
+Outputs:
+- `outputs/value_iteration.pdf` — Figure 1
+- `outputs/value_iteration.png`
+- `outputs/task1_results.npz`
+
+## Task 2 — Policy Iteration
+
+Alternates exact policy evaluation and greedy policy improvement until the policy is unchanged. The initial policy selects the largest affordable portfolio. The incumbent action is retained in numerical ties (tolerance 1e-10).
+
+```bash
+python task2_policy_iteration.py
+```
+
+Outputs:
+- `outputs/policy_iteration.pdf` — Figure 2
+- `outputs/policy_iteration.png`
+- `outputs/table1.csv` — Table 1
+- `outputs/task2_results.npz`
+
+The converged policy is compared with Value Iteration using an agreement tolerance of 1e-6.
+
+## Task 3 — First-Visit Monte Carlo Control
+
+Compares three sample-average Monte Carlo control methods:
+
+| Method | Starting distribution | Seed |
+|---|---|---:|
+| Exploring Starts | Uniform feasible state-action pairs | 42 |
+| Epsilon-greedy (0.05) | Initial wealth = 100 | 43 |
+| Epsilon-greedy (0.20) | Initial wealth = 100 | 44 |
+
+Experimental settings:
+
+- Initial Q-values: zero.
+- Tie rule: first feasible maximizing portfolio.
+- Pilot episodes: 200 per method (seeds 100–102).
+- Training episodes: 20,000 per method.
+- Checkpoints: 100, 500, 1,000, 3,000, 10,000 and 20,000.
+- Evaluation: exact frozen-policy evaluation under the known market law.
+- Final testing: 3,000 fresh episodes per policy for Exploring Starts and epsilon = 0.20 (seeds 2027 and 2028).
+
+```bash
+python task3_monte_carlo.py
+```
+
+Outputs:
+- `outputs/exploration_sensitivity.pdf` — Figure 3
+- `outputs/exploration_sensitivity.png`
+- `outputs/mc_checkpoints.csv`
+- `outputs/table2.csv` — Table 2
+- `outputs/task3_results.npz`
+
+## Reproducing All Results
 
 ```bash
 python -m pip install -r requirements.txt
@@ -12,16 +108,23 @@ python task2_policy_iteration.py
 python task3_monte_carlo.py
 ```
 
-For small matrix operations, on Linux/macOS optionally run `export OPENBLAS_NUM_THREADS=1` and `export OMP_NUM_THREADS=1` before the commands. Each task can also be run separately after installing dependencies; the scripts create `outputs/` automatically. Task 3 reruns policy iteration internally and does not need saved Task 2 outputs. CPU only; no external data or network access during experiments.
-
-## Files and results
-- `market.py`: common 10-stock market, four portfolios, reward/projection, exact transitions, policy evaluation, simulator and validation. Grid 50–149, x0=100, H=150, alpha=.01, gamma=.95.
-- `task1_value_iteration.py`: synchronous value iteration from zero (eta=1e-8). Produces `outputs/value_iteration.pdf` and `.png` (Figure 1), plus `task1_results.npz` and final value/portfolio on stdout.
-- `task2_policy_iteration.py`: exact policy evaluation via linear solve, largest affordable initial portfolio, keep incumbent in numerical ties (1e-10). Produces `outputs/policy_iteration.pdf` and `.png` (Figure 2), `table1.csv` (Table 1), `task2_results.npz`, and VI agreement checks (1e-6).
-- `task3_monte_carlo.py`: first-visit sample-average MC control, uniform feasible-pair exploring starts (seed 42) and fixed epsilon=.05/.20 (seeds 43/44). Initial Q=0; ties first feasible portfolio. 200 pilot episodes per run (seeds 100–102); 20,000 training episodes each; checkpoints 100/500/1000/3000/10000/20000; exact frozen-policy evaluation. Fresh testing from x0: 3,000 episodes each, seeds 2027/2028, ES and epsilon=.20. Produces `outputs/exploration_sensitivity.pdf` and `.png` (Figure 3), `mc_checkpoints.csv`, `table2.csv` (Table 2), and `task3_results.npz`.
-- `requirements.txt`: pinned dependencies.
-
+Each task can be executed independently after installing the dependencies. Task 3 computes its policy iteration benchmark internally. All output files are generated automatically in the `outputs/` directory.
 
 ## Validation
-1024 outcomes, 340 feasible pairs. VI and PI should agree within 1e-6. Benchmark v(100) approximately 13.08510916, greedy C. Both exit fractions in each Table 2 row must sum to 1. Compare generated figures and CSV values to your report.
 
+- Market outcomes: 1,024.
+- Feasible state-action pairs: 340.
+- Optimal value at initial wealth: approximately 13.08510916.
+- Optimal portfolio at initial wealth: C.
+- Value Iteration and Policy Iteration agreement: within 1e-6.
+- Lower and upper exit fractions sum to 1 for each tested policy.
+
+The generated figures and tables reproduce the numerical experiments reported in the assignment.
+
+## Reference
+
+Sutton, R. S. and Barto, A. G. (2018). Reinforcement Learning: An Introduction, 2nd ed., MIT Press.
+
+## AI Assistance
+
+ChatGPT was used to assist with implementation, debugging, documentation and numerical validation.
