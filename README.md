@@ -125,6 +125,3 @@ The generated figures and tables reproduce the numerical experiments reported in
 
 Sutton, R. S. and Barto, A. G. (2018). Reinforcement Learning: An Introduction, 2nd ed., MIT Press.
 
-## AI Assistance
-
-ChatGPT was used to assist with implementation, debugging, documentation and numerical validation.
